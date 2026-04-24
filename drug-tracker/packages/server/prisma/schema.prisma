@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model SystemStatus {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("system_status")
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  username      String    @unique @db.VarChar(20)
+  passwordHash  String    @db.VarChar(72)
+  isVip         Boolean   @default(false)
+  vipExpireAt   DateTime?
+  drugTemplate  Json?
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  activatedCdks CdkCode[]
+  loginLogs     LoginLog[]
+
+  @@map("users")
+}
+
+model LoginLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  ip        String   @db.VarChar(45)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("login_logs")
+}
+
+model CdkCode {
+  id           Int       @id @default(autoincrement())
+  code         String    @unique @db.VarChar(32)
+  type         String    @db.VarChar(10)
+  durationDays Int
+  batchId      String    @db.VarChar(36)
+  status       String    @default("unused") @db.VarChar(10)
+  activatedBy  Int?
+  activatedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  user         User?     @relation(fields: [activatedBy], references: [id])
+
+  @@map("cdk_codes")
+}
+
+model DrugConfig {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique @db.VarChar(50)
+  name      String   @db.VarChar(50)
+  category  String   @db.VarChar(20)
+  sortOrder Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("drug_configs")
+}
+
+model Admin {
+  id           Int        @id @default(autoincrement())
+  username     String     @unique @db.VarChar(20)
+  passwordHash String     @db.VarChar(72)
+  createdAt    DateTime   @default(now())
+  auditLogs    AuditLog[]
+
+  @@map("admins")
+}
+
+model AuditLog {
+  id           Int      @id @default(autoincrement())
+  operatorId   Int?
+  operatorName String   @db.VarChar(20)
+  action       String   @db.VarChar(30)
+  targetType   String   @db.VarChar(20)
+  targetId     String   @db.VarChar(50)
+  detail       String?  @db.Text
+  createdAt    DateTime @default(now())
+  operator     Admin?   @relation(fields: [operatorId], references: [id], onDelete: SetNull)
+
+  @@index([action])
+  @@index([operatorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

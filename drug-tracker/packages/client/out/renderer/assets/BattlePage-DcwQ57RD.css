@@ -1,0 +1,139 @@
+
+/* 暗色主题自定义滚动条 */
+.op-log-scroll[data-v-a869a35b] {
+  scrollbar-width: thin;
+  scrollbar-color: #484f58 transparent;
+}
+.op-log-scroll[data-v-a869a35b]::-webkit-scrollbar {
+  width: 6px;
+}
+.op-log-scroll[data-v-a869a35b]::-webkit-scrollbar-track {
+  background: transparent;
+}
+.op-log-scroll[data-v-a869a35b]::-webkit-scrollbar-thumb {
+  background: #484f58;
+  border-radius: 3px;
+}
+.op-log-scroll[data-v-a869a35b]::-webkit-scrollbar-thumb:hover {
+  background: #6e7681;
+}
+
+.overlay-enter-active[data-v-42eb99f9] {
+  transition: opacity 80ms ease-in;
+}
+.overlay-leave-active[data-v-42eb99f9] {
+  transition: opacity 350ms ease-out;
+}
+.overlay-enter-from[data-v-42eb99f9],
+.overlay-leave-to[data-v-42eb99f9] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+.overlay-enter-active[data-v-42eb99f9],
+  .overlay-leave-active[data-v-42eb99f9] {
+    transition: none;
+}
+}
+.spinner[data-v-42eb99f9] {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(88, 166, 255, 0.2);
+  border-top-color: #58a6ff;
+  border-radius: 50%;
+  animation: spin-42eb99f9 0.8s linear infinite;
+}
+@keyframes spin-42eb99f9 {
+to {
+    transform: rotate(360deg);
+}
+}
+
+/* 标准模式 (>=800px): 右侧栏布局 */
+.member-sidebar[data-v-5e8abdaa] {
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #30363d;
+  background: #161b22;
+  overflow-y: auto;
+}
+
+/* 紧凑模式 (<800px): 绝对定位悬浮窗 */
+@media (max-width: 799px) {
+.member-sidebar[data-v-5e8abdaa] {
+    position: fixed;
+    top: 56px;
+    right: 8px;
+    z-index: 50;
+    width: 220px;
+    max-height: 60vh;
+    border-radius: 8px;
+    border: 1px solid #30363d;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+}
+.sidebar-title[data-v-5e8abdaa] {
+  padding: 12px 12px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e6edf3;
+  border-bottom: 1px solid #21262d;
+}
+.member-list[data-v-5e8abdaa] {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+.member-item[data-v-5e8abdaa] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  transition: background 0.15s;
+}
+.member-item[data-v-5e8abdaa]:hover {
+  background: rgba(48, 54, 61, 0.4);
+}
+
+/* 踢出按钮默认隐藏，hover 显示 */
+.kick-btn[data-v-5e8abdaa] {
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.member-item.is-kickable:hover .kick-btn[data-v-5e8abdaa] {
+  opacity: 1;
+}
+.kick-btn[data-v-5e8abdaa] button {
+  border-color: #f44336 !important;
+  color: #f44336 !important;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+.kick-btn[data-v-5e8abdaa] button:hover {
+  background: rgba(244, 67, 54, 0.15) !important;
+}
+.online-dot[data-v-5e8abdaa] {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.online-dot.online[data-v-5e8abdaa] {
+  background: #4caf50;
+}
+.online-dot.offline[data-v-5e8abdaa] {
+  background: #484f58;
+}
+.member-name[data-v-5e8abdaa] {
+  font-size: 13px;
+  color: #c9d1d9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.host-badge[data-v-5e8abdaa] {
+  font-size: 10px;
+  color: #f0883e;
+  margin-left: 4px;
+}

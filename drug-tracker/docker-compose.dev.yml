@@ -1,0 +1,20 @@
+# 开发环境覆盖配置
+# 使用方式: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+
+services:
+  mysql:
+    ports:
+      - "33060:33060"
+
+  redis:
+    command: redis-server --appendonly yes
+
+  adminer:
+    image: adminer:latest
+    container_name: drug-tracker-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy

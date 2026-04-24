@@ -1,0 +1,26 @@
+{
+  "name": "drug-tracker",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.10.0",
+  "scripts": {
+    "dev:server": "pnpm --filter @drug-tracker/server dev",
+    "dev:client": "pnpm --filter @drug-tracker/client dev",
+    "dev:admin": "pnpm --filter @drug-tracker/admin dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "prisma",
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "electron",
+      "electron-winstaller"
+    ]
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

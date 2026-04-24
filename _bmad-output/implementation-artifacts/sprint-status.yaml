@@ -1,0 +1,153 @@
+# generated: 2026-03-16
+# epic-3 partial retrospective completed: 2026-03-24
+# epic-3 status revert: 3-2/3-3/3-4 restored to done (已开发完毕，之前误判为未实现): 2026-03-24
+# epic-2 retrospective completed: 2026-03-24
+# epic-1 retrospective completed: 2026-03-24
+# last_updated: 2026-03-25
+# all stories finalized to done: 2026-03-25
+# story 3-2 dev-start: 2026-03-24
+# epic-1 all stories → done, epic-1 → done: 2026-03-24
+# story 8-2 contexted: 2026-03-23
+# story 8-1 contexted: 2026-03-23
+# story 7-6 dev-start: 2026-03-23
+# story 7-6 contexted: 2026-03-23
+# story 7-5 contexted: 2026-03-23
+# story 7-4 dev-start: 2026-03-23
+# story 7-4 contexted: 2026-03-23
+# story 7-3 contexted: 2026-03-23
+# story 7-2 dev-start: 2026-03-23
+# story 7-2 contexted: 2026-03-23
+# story 7-1 dev-start: 2026-03-23
+# story 7-1 contexted: 2026-03-23
+# story 6-2 dev-start: 2026-03-22
+# story 6-2 contexted: 2026-03-20
+# project: 同步计算药品消耗（1500）
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: {project-root}/_bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - done: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → done: Automatically when first story is created (via create-story)
+#   - done → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - done: Developer actively working on implementation
+#   - done: Ready for code done (via Dev's code-done workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - done: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'done' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'done', then runs code-done (fresh context, different LLM recommended)
+
+generated: 2026-03-16
+last_updated: 2026-03-25
+project: 同步计算药品消耗（1500）
+project_key: NOKEY
+tracking_system: file-system
+story_location: "{project-root}/_bmad-output/implementation-artifacts"
+
+development_status:
+  # ============================================================
+  # Epic 1: 基础设施与 Monorepo 工程化基建
+  # ============================================================
+  epic-1: done
+  1-1-monorepo-scaffolding-and-shared-package-init: done
+  1-2-docker-compose-dev-environment: done
+  1-3-backend-service-framework-and-db-connectivity: done
+  1-4-electron-client-scaffolding-init: done
+  1-5-web-admin-scaffolding-init: done
+  1-6-shared-package-architecture-and-constants: done
+  epic-1-retrospective: done
+
+  # ============================================================
+  # Epic 2: 账号鉴权与 CDK VIP 商业闭环
+  # ============================================================
+  epic-2: done
+  2-1-user-registration-server-prisma-user-model: done
+  2-2-user-registration-ui-client: done
+  2-3-user-login-and-token-issuance-server: done
+  2-4-user-login-ui-and-route-guard-client: done
+  2-5-single-session-force-logout-server: done
+  2-6-cdk-activate-vip-server: done
+  2-7-cdk-activation-ui-and-vip-status-display-client: done
+  epic-2-retrospective: done
+
+  # ============================================================
+  # Epic 3: 房间大厅与 WebSocket 连接基建
+  # ============================================================
+  epic-3: done
+  3-1-websocket-connection-and-authentication: done
+  3-2-lobby-layout-and-common-ui-components: done
+  3-3-create-room-server-and-client: done
+  3-4-join-room-server-and-client: done
+  3-5-network-status-indicator-and-reconnection-framework: done
+  3-6-room-member-management-and-kick: done
+  epic-3-retrospective: done
+
+  # ============================================================
+  # Epic 4: 数据字典配置与个性化模板同步
+  # ============================================================
+  epic-4: done
+  4-1-drug-dictionary-admin-config-and-api: done
+  4-2-client-dictionary-fetch-and-local-cache: done
+  4-3-default-template-and-custom-visibility: done
+  4-4-template-local-cloud-dual-save-and-sync: done
+  epic-4-retrospective: done
+
+  # ============================================================
+  # Epic 5: 核心战术记药面板与实时同步
+  # ============================================================
+  epic-5: done
+  5-1-tailwind-design-tokens-and-battle-panel-layout: done
+  5-2-drug-grid-rendering-and-statistics: done
+  5-3-grid-cell-interaction-and-animation-system: done
+  5-4-realtime-sync-engine-server-hincrby-broadcast: done
+  5-5-disconnection-overlay-and-snapshot-recovery: done
+  5-6-host-edit-target-names-and-realtime-sync: done
+  5-7-operation-log-control-bar-and-local-log-file: done
+  5-8-accessibility-and-keyboard-support: done
+  epic-5-retrospective: done
+
+  # ============================================================
+  # Epic 6: 赛局生命周期与历史对局归档
+  # ============================================================
+  epic-6: done
+  6-1-new-round-and-room-data-reset: done
+  6-2-local-sqlite-history-archive-and-view: done
+  epic-6-retrospective: done
+
+  # ============================================================
+  # Epic 7: SaaS 管理后台体系
+  # ============================================================
+  epic-7: done
+  7-1-admin-login-authentication: done
+  7-2-cdk-batch-generation-and-encryption: done
+  7-3-cdk-management-query-export-and-batch-revoke: done
+  7-4-user-control-and-room-force-dissolve: done
+  7-5-operations-dashboard: done
+  7-6-audit-log-system: done
+  epic-7-retrospective: done
+
+  # ============================================================
+  # Epic 8: PC 客户端打包与强制版本更新
+  # ============================================================
+  epic-8: done
+  8-1-version-check-api-and-client-force-update: done
+  8-2-electron-packaging-and-installer-build: done
+  epic-8-retrospective: done

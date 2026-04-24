@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  /* ============================================================
+   * 覆盖默认断点 (768px -> 800px)
+   * UX 规范硬性要求 800px 作为标准/紧凑模式分界线
+   * 此定义使所有 md: 前缀在 ≥800px 时生效
+   * ============================================================ */
+  --breakpoint-md: 800px;
+
+  /* 战术面板色板 (12色) — 自动生成 bg-{name}, text-{name}, border-{name} */
+  --color-tactical: #1a1a2e;
+  --color-cell: #16213e;
+  --color-cell-hover: #0f3460;
+  --color-cell-flash: #e94560;
+  --color-data: #e0e0e0;
+  --color-secondary: #8892a0;
+  --color-warn: #ffc107;
+  --color-danger: #f44336;
+  --color-online: #4caf50;
+  --color-offline: #f44336;
+  --color-grid: #2a2a4a;
+  --color-header: #12122a;
+
+  /* 大厅色板 (8色) */
+  --color-lobby: #0d1117;
+  --color-card: #161b22;
+  --color-card-hover: #1c2333;
+  --color-primary: #238636;
+  --color-primary-hover: #2ea043;
+  --color-input: #0d1117;
+  --color-input-border: #30363d;
+  --color-focus: #58a6ff;
+
+  /* 字体族 */
+  --font-sans: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  :root {
+    /* 间距令牌 */
+    --cell-size: 64px;
+    --cell-size-compact: 48px;
+    --target-col-width: 80px;
+    --status-bar-height: 48px;
+    --control-bar-height: 64px;
+    --undo-hotzone: 16px;
+
+    /* 动效持续时间令牌 */
+    --duration-flash: 150ms;
+    --duration-sync: 250ms;
+    --duration-mask-in: 80ms;
+    --duration-mask-out: 350ms;
+  }
+}
+
+/* 自操作亮色闪烁 — 150ms 红色（#e94560） */
+@keyframes cell-self-flash {
+  from { background-color: #e94560; color: #fff; }
+  to   { background-color: var(--color-cell); }
+}
+
+/* 队友操作蓝色脉冲 — 250ms（设计稿 #1e2d50 → 正常） */
+@keyframes cell-sync-pulse {
+  from { background-color: #1e2d50; }
+  to   { background-color: var(--color-cell); }
+}
+
+.animate-self-flash {
+  animation: cell-self-flash var(--duration-flash) ease-out;
+}
+
+.animate-sync-pulse {
+  animation: cell-sync-pulse var(--duration-sync) ease-out;
+}
+
+/* prefers-reduced-motion 降级：禁用所有动画，即时变色 */
+@media (prefers-reduced-motion: reduce) {
+  .animate-self-flash,
+  .animate-sync-pulse {
+    animation: none !important;
+  }
+}

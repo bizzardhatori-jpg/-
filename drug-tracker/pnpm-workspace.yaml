@@ -1,0 +1,10 @@
+packages:
+  - 'packages/*'
+
+onlyBuiltDependencies:
+  - prisma
+  - '@prisma/client'
+  - esbuild
+  - electron
+  - electron-winstaller
+  - '@prisma/engines'

@@ -1,0 +1,30 @@
+
+.overlay-enter-active[data-v-42eb99f9] {
+  transition: opacity 80ms ease-in;
+}
+.overlay-leave-active[data-v-42eb99f9] {
+  transition: opacity 350ms ease-out;
+}
+.overlay-enter-from[data-v-42eb99f9],
+.overlay-leave-to[data-v-42eb99f9] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+.overlay-enter-active[data-v-42eb99f9],
+  .overlay-leave-active[data-v-42eb99f9] {
+    transition: none;
+}
+}
+.spinner[data-v-42eb99f9] {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(88, 166, 255, 0.2);
+  border-top-color: #58a6ff;
+  border-radius: 50%;
+  animation: spin-42eb99f9 0.8s linear infinite;
+}
+@keyframes spin-42eb99f9 {
+to {
+    transform: rotate(360deg);
+}
+}

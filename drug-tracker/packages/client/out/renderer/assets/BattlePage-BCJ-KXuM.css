@@ -1,0 +1,131 @@
+
+/* 暗色主题自定义滚动条 */
+.op-log-scroll[data-v-a869a35b] {
+  scrollbar-width: thin;
+  scrollbar-color: #484f58 transparent;
+}
+.op-log-scroll[data-v-a869a35b]::-webkit-scrollbar {
+  width: 6px;
+}
+.op-log-scroll[data-v-a869a35b]::-webkit-scrollbar-track {
+  background: transparent;
+}
+.op-log-scroll[data-v-a869a35b]::-webkit-scrollbar-thumb {
+  background: #484f58;
+  border-radius: 3px;
+}
+.op-log-scroll[data-v-a869a35b]::-webkit-scrollbar-thumb:hover {
+  background: #6e7681;
+}
+
+.overlay-enter-active[data-v-42eb99f9] {
+  transition: opacity 80ms ease-in;
+}
+.overlay-leave-active[data-v-42eb99f9] {
+  transition: opacity 350ms ease-out;
+}
+.overlay-enter-from[data-v-42eb99f9],
+.overlay-leave-to[data-v-42eb99f9] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+.overlay-enter-active[data-v-42eb99f9],
+  .overlay-leave-active[data-v-42eb99f9] {
+    transition: none;
+}
+}
+.spinner[data-v-42eb99f9] {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(88, 166, 255, 0.2);
+  border-top-color: #58a6ff;
+  border-radius: 50%;
+  animation: spin-42eb99f9 0.8s linear infinite;
+}
+@keyframes spin-42eb99f9 {
+to {
+    transform: rotate(360deg);
+}
+}
+
+/* 标准模式 (>=800px): 右侧栏布局 */
+.member-sidebar[data-v-ef1d6b7c] {
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #30363d;
+  background: #161b22;
+  overflow-y: auto;
+}
+
+/* 紧凑模式 (<800px): 隐藏成员列表 */
+@media (max-width: 799px) {
+.member-sidebar[data-v-ef1d6b7c] {
+    display: none;
+}
+}
+.sidebar-title[data-v-ef1d6b7c] {
+  padding: 12px 12px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e6edf3;
+  border-bottom: 1px solid #21262d;
+}
+.member-list[data-v-ef1d6b7c] {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+.member-item[data-v-ef1d6b7c] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  transition: background 0.15s;
+}
+.member-item[data-v-ef1d6b7c]:hover {
+  background: rgba(48, 54, 61, 0.4);
+}
+
+/* 踢出按钮默认隐藏，hover 显示 */
+.kick-btn[data-v-ef1d6b7c] {
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.member-item.is-kickable:hover .kick-btn[data-v-ef1d6b7c] {
+  opacity: 1;
+}
+.kick-btn[data-v-ef1d6b7c] button {
+  border-color: #f44336 !important;
+  color: #f44336 !important;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+.kick-btn[data-v-ef1d6b7c] button:hover {
+  background: rgba(244, 67, 54, 0.15) !important;
+}
+.online-dot[data-v-ef1d6b7c] {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.online-dot.online[data-v-ef1d6b7c] {
+  background: #4caf50;
+}
+.online-dot.offline[data-v-ef1d6b7c] {
+  background: #484f58;
+}
+.member-name[data-v-ef1d6b7c] {
+  font-size: 13px;
+  color: #c9d1d9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.host-badge[data-v-ef1d6b7c] {
+  font-size: 10px;
+  color: #f0883e;
+  margin-left: 4px;
+}

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云端同步记药器 - UX 设计方向探索</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "Microsoft YaHei", "Segoe UI", sans-serif; background: #0a0a1a; color: #e0e0e0; }
+
+  /* Navigation */
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: #12122a; border-bottom: 1px solid #2a2a4a; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+  .nav h1 { font-size: 16px; font-weight: 600; color: #e0e0e0; white-space: nowrap; }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-tab { padding: 6px 16px; border-radius: 6px; border: 1px solid #2a2a4a; background: transparent; color: #8892a0; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+  .nav-tab:hover { border-color: #58a6ff; color: #58a6ff; }
+  .nav-tab.active { background: #58a6ff; color: #fff; border-color: #58a6ff; }
+
+  .content { padding-top: 60px; }
+  .direction { display: none; padding: 24px; }
+  .direction.active { display: block; }
+  .direction-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; color: #e0e0e0; }
+  .direction-desc { font-size: 14px; color: #8892a0; margin-bottom: 24px; line-height: 1.6; }
+
+  /* ===== Direction A: Classic Command ===== */
+  .da-panel { background: #1a1a2e; border-radius: 8px; overflow: hidden; max-width: 900px; margin: 0 auto; }
+  .da-statusbar { height: 48px; background: #12122a; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid #2a2a4a; }
+  .da-status-left { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #8892a0; }
+  .da-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4caf50; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .da-status-center { font-size: 14px; font-weight: 500; }
+  .da-status-right { font-size: 13px; color: #8892a0; }
+  .da-grid-wrapper { padding: 8px; }
+  .da-grid { display: grid; gap: 1px; background: #2a2a4a; border-radius: 2px; overflow: hidden; }
+  .da-grid.cols-7 { grid-template-columns: 80px repeat(6, 1fr); }
+  .da-cell { background: #16213e; padding: 8px 4px; text-align: center; font-size: 20px; font-weight: 600; cursor: pointer; transition: background 0.15s; font-variant-numeric: tabular-nums; position: relative; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 2px; }
+  .da-cell:hover { background: #0f3460; }
+  .da-cell.header { background: #12122a; font-size: 13px; font-weight: 500; color: #b0b8c4; cursor: default; }
+  .da-cell.header:hover { background: #12122a; }
+  .da-cell.target { background: #12122a; font-size: 13px; font-weight: 500; color: #b0b8c4; cursor: default; text-align: left; padding-left: 8px; justify-content: flex-start; }
+  .da-cell.target:hover { background: #12122a; }
+  .da-cell.warn { color: #ffc107; }
+  .da-cell.danger { color: #f44336; }
+  .da-cell.summary { background: #12122a; font-size: 14px; font-weight: 600; color: #b0b8c4; cursor: default; }
+  .da-cell.summary:hover { background: #12122a; }
+  .da-cell .undo { position: absolute; bottom: 2px; right: 2px; width: 16px; height: 16px; font-size: 10px; opacity: 0; transition: opacity 0.2s; background: rgba(255,255,255,0.1); border-radius: 2px; display: flex; align-items: center; justify-content: center; color: #8892a0; }
+  .da-cell:hover .undo { opacity: 1; }
+  .da-controlbar { height: 64px; background: #12122a; border-top: 1px solid #2a2a4a; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  .da-log { font-size: 12px; color: #8892a0; line-height: 1.6; flex: 1; overflow: hidden; }
+  .da-log-entry { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .da-btn-reset { background: transparent; border: 1px solid #f44336; color: #f44336; padding: 8px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .da-btn-reset:hover { background: #f44336; color: #fff; }
+
+  /* Flash animation */
+  .flash { animation: cellFlash 0.15s ease-out; }
+  @keyframes cellFlash { 0% { background: #e94560; color: #fff; } 100% { background: #16213e; } }
+  .sync-pulse { animation: syncPulse 0.25s ease-out; }
+  @keyframes syncPulse { 0% { background: #1e2d50; } 100% { background: #16213e; } }
+
+  /* ===== Direction B: Compact Overlay ===== */
+  .db-panel { background: rgba(26, 26, 46, 0.95); border-radius: 4px; max-width: 420px; margin: 0 auto; border: 1px solid #2a2a4a; }
+  .db-statusbar { height: 32px; background: rgba(18, 18, 42, 0.9); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 11px; border-bottom: 1px solid #2a2a4a; }
+  .db-grid { display: grid; gap: 1px; background: #2a2a4a; }
+  .db-grid.cols-7 { grid-template-columns: 60px repeat(6, 1fr); }
+  .db-cell { background: #16213e; padding: 4px 2px; text-align: center; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.15s; font-variant-numeric: tabular-nums; min-height: 36px; display: flex; align-items: center; justify-content: center; }
+  .db-cell:hover { background: #0f3460; }
+  .db-cell.header { background: #12122a; font-size: 11px; font-weight: 500; color: #8892a0; cursor: default; }
+  .db-cell.header:hover { background: #12122a; }
+  .db-cell.target { background: #12122a; font-size: 11px; font-weight: 500; color: #8892a0; cursor: default; text-align: left; padding-left: 4px; justify-content: flex-start; }
+  .db-cell.target:hover { background: #12122a; }
+  .db-cell.warn { color: #ffc107; }
+  .db-cell.danger { color: #f44336; }
+
+  /* ===== Direction C: Dashboard Commander ===== */
+  .dc-layout { display: grid; grid-template-columns: 1fr 240px; gap: 0; max-width: 1200px; margin: 0 auto; background: #1a1a2e; border-radius: 8px; overflow: hidden; }
+  .dc-main { border-right: 1px solid #2a2a4a; }
+  .dc-sidebar { background: #12122a; padding: 12px; }
+  .dc-sidebar h3 { font-size: 13px; color: #8892a0; margin-bottom: 12px; font-weight: 500; }
+  .dc-member { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid #1a1a2e; }
+  .dc-member-dot { width: 6px; height: 6px; border-radius: 50%; background: #4caf50; }
+  .dc-member-name { flex: 1; }
+  .dc-member-btn { font-size: 11px; color: #f44336; cursor: pointer; opacity: 0; transition: opacity 0.2s; }
+  .dc-member:hover .dc-member-btn { opacity: 1; }
+  .dc-stats { margin-top: 16px; }
+  .dc-stats h3 { font-size: 13px; color: #8892a0; margin-bottom: 8px; font-weight: 500; }
+  .dc-stat-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; border-bottom: 1px solid #1a1a2e; }
+  .dc-stat-label { color: #8892a0; }
+  .dc-stat-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ===== Direction D: Lobby ===== */
+  .dd-lobby { background: #0d1117; max-width: 800px; margin: 0 auto; padding: 48px 24px; min-height: 500px; border-radius: 8px; display: flex; gap: 24px; }
+  .dd-left { width: 240px; flex-shrink: 0; }
+  .dd-avatar { width: 64px; height: 64px; border-radius: 50%; background: #161b22; border: 2px solid #30363d; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px; }
+  .dd-username { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .dd-vip { display: inline-block; background: #238636; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-bottom: 8px; }
+  .dd-vip-time { font-size: 12px; color: #8892a0; margin-bottom: 24px; }
+  .dd-menu-item { padding: 10px 12px; border-radius: 6px; font-size: 13px; color: #8892a0; cursor: pointer; margin-bottom: 4px; transition: background 0.2s; }
+  .dd-menu-item:hover { background: #161b22; color: #e0e0e0; }
+  .dd-right { flex: 1; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+  .dd-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 24px; cursor: pointer; transition: all 0.2s; }
+  .dd-card:hover { border-color: #58a6ff; background: #1c2333; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  .dd-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .dd-card p { font-size: 13px; color: #8892a0; line-height: 1.5; }
+  .dd-card-input { margin-top: 12px; display: flex; gap: 8px; }
+  .dd-input { flex: 1; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 8px 12px; color: #e0e0e0; font-size: 14px; outline: none; transition: border-color 0.2s; }
+  .dd-input:focus { border-color: #58a6ff; }
+  .dd-btn { background: #238636; color: #fff; border: none; border-radius: 6px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-weight: 500; transition: background 0.2s; }
+  .dd-btn:hover { background: #2ea043; }
+  .dd-card-lock { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #8892a0; margin-top: 8px; }
+
+  /* VIP Banner */
+  .vip-banner { background: #FFF2F0; border: 1px solid #FFCCC7; color: #F5222D; font-weight: 600; padding: 8px 16px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; border-radius: 4px; margin-bottom: 16px; }
+  .vip-banner-btn { background: #F5222D; color: #fff; border: none; border-radius: 4px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+
+  /* Comparison section */
+  .compare-section { padding: 24px; max-width: 1200px; margin: 0 auto; }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .compare-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; }
+  .compare-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #58a6ff; }
+  .compare-card ul { list-style: none; font-size: 13px; line-height: 1.8; }
+  .compare-card li::before { content: "✦ "; color: #4caf50; }
+
+  /* Responsive hint */
+  .hint { text-align: center; font-size: 12px; color: #4a5568; margin-top: 24px; padding-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <h1>🎨 设计方向探索</h1>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showDir('a')">A. 经典指挥台</button>
+    <button class="nav-tab" onclick="showDir('b')">B. 极限紧凑</button>
+    <button class="nav-tab" onclick="showDir('c')">C. 仪表盘+侧栏</button>
+    <button class="nav-tab" onclick="showDir('d')">D. 大厅界面</button>
+    <button class="nav-tab" onclick="showDir('e')">E. VIP 过期态</button>
+    <button class="nav-tab" onclick="showDir('f')">F. 方案对比</button>
+  </div>
+</nav>
+
+<div class="content">
+
+  <!-- Direction A: Classic Command -->
+  <div id="dir-a" class="direction active">
+    <div style="max-width:900px;margin:0 auto;">
+      <h2 class="direction-title">方向 A：经典指挥台（Standard Mode ~800px+）</h2>
+      <p class="direction-desc">适合双屏指挥位或宽屏窗口。完整展示网格 + 横向统计 + 操作日志 + 控制栏。信息密度最大化，指挥官的战术全景视野。</p>
+      <div class="da-panel">
+        <div class="da-statusbar">
+          <div class="da-status-left"><span class="da-status-dot"></span> 实时同步中 · 延迟 23ms</div>
+          <div class="da-status-center">房间 8866 · <span style="color:#58a6ff;cursor:pointer;">📋 复制</span></div>
+          <div class="da-status-right" style="cursor:pointer;color:#f44336;">退出房间</div>
+        </div>
+        <div class="da-grid-wrapper">
+          <div class="da-grid cols-7">
+            <div class="da-cell header"></div>
+            <div class="da-cell header">大金</div>
+            <div class="da-cell header">九转</div>
+            <div class="da-cell header">五龙</div>
+            <div class="da-cell header">蛇蝎</div>
+            <div class="da-cell header">无魂</div>
+            <div class="da-cell header" style="color:#8892a0;font-size:12px;">合计</div>
+
+            <div class="da-cell target">一速</div>
+            <div class="da-cell" onclick="inc(this)">3<span class="undo">-</span></div>
+            <div class="da-cell warn" onclick="inc(this)">2<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+            <div class="da-cell danger" onclick="inc(this)">3<span class="undo">-</span></div>
+            <div class="da-cell summary">9</div>
+
+            <div class="da-cell target">二速</div>
+            <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">2<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+            <div class="da-cell summary">5</div>
+
+            <div class="da-cell target">物理</div>
+            <div class="da-cell danger" onclick="inc(this)">4<span class="undo">-</span></div>
+            <div class="da-cell warn" onclick="inc(this)">2<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+            <div class="da-cell warn" onclick="inc(this)">2<span class="undo">-</span></div>
+            <div class="da-cell summary" style="color:#ffc107;">8</div>
+
+            <div class="da-cell target">法系</div>
+            <div class="da-cell" onclick="inc(this)">2<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+            <div class="da-cell warn" onclick="inc(this)">3<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+            <div class="da-cell summary">7</div>
+
+            <div class="da-cell target">化生</div>
+            <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">2<span class="undo">-</span></div>
+            <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+            <div class="da-cell summary">4</div>
+
+            <div class="da-cell header" style="font-size:12px;">全局</div>
+            <div class="da-cell summary">11</div>
+            <div class="da-cell summary">6</div>
+            <div class="da-cell summary">4</div>
+            <div class="da-cell summary">6</div>
+            <div class="da-cell summary" style="color:#f44336;">6</div>
+            <div class="da-cell summary" style="color:#ffc107;font-size:16px;">33</div>
+          </div>
+        </div>
+        <div class="da-controlbar">
+          <div class="da-log">
+            <div class="da-log-entry">[14:32:15] 你 对 物理 记录 大金+1</div>
+            <div class="da-log-entry">[14:32:08] 队友B 对 一速 记录 无魂+1</div>
+            <div class="da-log-entry">[14:31:55] 队友C 对 法系 记录 蛇蝎+1</div>
+          </div>
+          <button class="da-btn-reset">开启新局</button>
+        </div>
+      </div>
+      <p class="hint">点击任意数字格子体验 +1 闪烁动效 | 悬浮格子查看隐藏撤销热区</p>
+    </div>
+  </div>
+
+  <!-- Direction B: Compact Overlay -->
+  <div id="dir-b" class="direction">
+    <div style="max-width:420px;margin:0 auto;">
+      <h2 class="direction-title">方向 B：极限紧凑覆盖层（~400px 宽度）</h2>
+      <p class="direction-desc">适合单屏窗口化操作手。Overwolf 风格极致去边框化，半透明暗色底，隐藏日志和统计，全部空间让给网格。融入游戏画面，做"隐形助手"。</p>
+      <div class="db-panel">
+        <div class="db-statusbar">
+          <div style="display:flex;align-items:center;gap:4px;"><span class="da-status-dot" style="width:6px;height:6px;"></span> <span style="color:#4caf50;">同步中</span> · 23ms</div>
+          <div>房间 8866</div>
+          <div style="color:#f44336;cursor:pointer;font-size:11px;">退出</div>
+        </div>
+        <div class="db-grid cols-7">
+          <div class="db-cell header"></div>
+          <div class="db-cell header">大金</div>
+          <div class="db-cell header">九转</div>
+          <div class="db-cell header">五龙</div>
+          <div class="db-cell header">蛇蝎</div>
+          <div class="db-cell header">无魂</div>
+          <div class="db-cell header">灵宝</div>
+
+          <div class="db-cell target">一速</div>
+          <div class="db-cell" onclick="inc(this)">3</div>
+          <div class="db-cell warn" onclick="inc(this)">2</div>
+          <div class="db-cell" onclick="inc(this)">1</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+          <div class="db-cell danger" onclick="inc(this)">3</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+
+          <div class="db-cell target">二速</div>
+          <div class="db-cell" onclick="inc(this)">1</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+          <div class="db-cell" onclick="inc(this)">2</div>
+          <div class="db-cell" onclick="inc(this)">1</div>
+          <div class="db-cell" onclick="inc(this)">1</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+
+          <div class="db-cell target">物理</div>
+          <div class="db-cell danger" onclick="inc(this)">4</div>
+          <div class="db-cell warn" onclick="inc(this)">2</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+          <div class="db-cell warn" onclick="inc(this)">2</div>
+          <div class="db-cell" onclick="inc(this)">1</div>
+
+          <div class="db-cell target">法系</div>
+          <div class="db-cell" onclick="inc(this)">2</div>
+          <div class="db-cell" onclick="inc(this)">1</div>
+          <div class="db-cell" onclick="inc(this)">1</div>
+          <div class="db-cell warn" onclick="inc(this)">3</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+
+          <div class="db-cell target">化生</div>
+          <div class="db-cell" onclick="inc(this)">1</div>
+          <div class="db-cell" onclick="inc(this)">1</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+          <div class="db-cell" onclick="inc(this)">2</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+          <div class="db-cell" onclick="inc(this)">0</div>
+        </div>
+      </div>
+      <p class="hint">400px 极限宽度 | 无日志无统计 | 纯网格 | 点击格子体验 +1</p>
+    </div>
+  </div>
+
+  <!-- Direction C: Dashboard + Sidebar -->
+  <div id="dir-c" class="direction">
+    <div style="max-width:1200px;margin:0 auto;">
+      <h2 class="direction-title">方向 C：仪表盘 + 成员侧栏（全屏指挥官模式）</h2>
+      <p class="direction-desc">最大化信息密度。左侧主网格 + 右侧成员管理与统计面板。适合双屏指挥位的"战术中心"体验。右侧栏展示在线成员（含踢出操作）和关键药品的全局消耗统计。</p>
+      <div class="dc-layout">
+        <div class="dc-main">
+          <div class="da-statusbar">
+            <div class="da-status-left"><span class="da-status-dot"></span> 实时同步中 · 延迟 18ms</div>
+            <div class="da-status-center">房间 8866 · <span style="color:#58a6ff;cursor:pointer;">📋 复制</span></div>
+            <div class="da-status-right" style="cursor:pointer;color:#f44336;">退出房间</div>
+          </div>
+          <div class="da-grid-wrapper">
+            <div class="da-grid cols-7">
+              <div class="da-cell header"></div>
+              <div class="da-cell header">大金</div>
+              <div class="da-cell header">九转</div>
+              <div class="da-cell header">五龙</div>
+              <div class="da-cell header">蛇蝎</div>
+              <div class="da-cell header">无魂</div>
+              <div class="da-cell header" style="color:#8892a0;font-size:12px;">合计</div>
+
+              <div class="da-cell target">一速</div>
+              <div class="da-cell" onclick="inc(this)">3<span class="undo">-</span></div>
+              <div class="da-cell warn" onclick="inc(this)">2<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+              <div class="da-cell danger" onclick="inc(this)">3<span class="undo">-</span></div>
+              <div class="da-cell summary">9</div>
+
+              <div class="da-cell target">二速</div>
+              <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">2<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+              <div class="da-cell summary">5</div>
+
+              <div class="da-cell target">物理</div>
+              <div class="da-cell danger" onclick="inc(this)">4<span class="undo">-</span></div>
+              <div class="da-cell warn" onclick="inc(this)">2<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+              <div class="da-cell warn" onclick="inc(this)">2<span class="undo">-</span></div>
+              <div class="da-cell summary" style="color:#ffc107;">8</div>
+
+              <div class="da-cell target">法系</div>
+              <div class="da-cell" onclick="inc(this)">2<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+              <div class="da-cell warn" onclick="inc(this)">3<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+              <div class="da-cell summary">7</div>
+
+              <div class="da-cell target">化生</div>
+              <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">1<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">2<span class="undo">-</span></div>
+              <div class="da-cell" onclick="inc(this)">0<span class="undo">-</span></div>
+              <div class="da-cell summary">4</div>
+
+              <div class="da-cell header" style="font-size:12px;">全局</div>
+              <div class="da-cell summary">11</div>
+              <div class="da-cell summary">6</div>
+              <div class="da-cell summary">4</div>
+              <div class="da-cell summary">6</div>
+              <div class="da-cell summary" style="color:#f44336;">6</div>
+              <div class="da-cell summary" style="color:#ffc107;font-size:16px;">33</div>
+            </div>
+          </div>
+          <div class="da-controlbar">
+            <div class="da-log">
+              <div class="da-log-entry">[14:32:15] 你 对 物理 记录 大金+1</div>
+              <div class="da-log-entry">[14:32:08] 队友B 对 一速 记录 无魂+1</div>
+            </div>
+            <button class="da-btn-reset">开启新局</button>
+          </div>
+        </div>
+        <div class="dc-sidebar">
+          <h3>在线成员 (5/8)</h3>
+          <div class="dc-member"><span class="dc-member-dot"></span><span class="dc-member-name">指挥官A（房主）</span></div>
+          <div class="dc-member"><span class="dc-member-dot"></span><span class="dc-member-name">队友B</span><span class="dc-member-btn">踢出</span></div>
+          <div class="dc-member"><span class="dc-member-dot"></span><span class="dc-member-name">队友C</span><span class="dc-member-btn">踢出</span></div>
+          <div class="dc-member"><span class="dc-member-dot"></span><span class="dc-member-name">队友D</span><span class="dc-member-btn">踢出</span></div>
+          <div class="dc-member"><span class="dc-member-dot"></span><span class="dc-member-name">替补E</span><span class="dc-member-btn">踢出</span></div>
+          <div class="dc-stats">
+            <h3>关键消耗速览</h3>
+            <div class="dc-stat-row"><span class="dc-stat-label">九转（复活）</span><span class="dc-stat-value" style="color:#ffc107;">6 / 全局</span></div>
+            <div class="dc-stat-row"><span class="dc-stat-label">无魂（控制）</span><span class="dc-stat-value" style="color:#f44336;">6 / 全局</span></div>
+            <div class="dc-stat-row"><span class="dc-stat-label">大金（补血）</span><span class="dc-stat-value">11 / 全局</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">右侧栏：成员管理 + 关键统计 | 悬浮成员名显示踢出按钮</p>
+    </div>
+  </div>
+
+  <!-- Direction D: Lobby -->
+  <div id="dir-d" class="direction">
+    <div>
+      <h2 class="direction-title" style="max-width:800px;margin:0 auto;">方向 D：大厅界面（登录后首页）</h2>
+      <p class="direction-desc" style="max-width:800px;margin:0 auto 24px;">GitHub Dark 风格，极简卡片式布局。左侧个人信息 + 右侧两大核心操作卡片。传递"安心感"——简单到不可能用错。</p>
+      <div class="dd-lobby">
+        <div class="dd-left">
+          <div class="dd-avatar">🎮</div>
+          <div class="dd-username">指挥官A</div>
+          <div class="dd-vip">VIP</div>
+          <div class="dd-vip-time">剩余 28 天</div>
+          <div class="dd-menu-item">🎯 药品模板配置</div>
+          <div class="dd-menu-item">📜 历史记录</div>
+          <div class="dd-menu-item">🔑 激活卡密</div>
+          <div class="dd-menu-item">⚙️ 设置</div>
+        </div>
+        <div class="dd-right">
+          <div class="dd-card">
+            <h3>加入房间</h3>
+            <p>输入房号和密码，加入队友创建的房间</p>
+            <div class="dd-card-input">
+              <input class="dd-input" placeholder="房号" style="width:100px;">
+              <input class="dd-input" placeholder="密码">
+              <button class="dd-btn">加入</button>
+            </div>
+          </div>
+          <div class="dd-card">
+            <h3>创建房间</h3>
+            <p>创建新房间并邀请队友加入（仅 VIP）</p>
+            <div class="dd-card-input">
+              <input class="dd-input" placeholder="设置房间密码">
+              <button class="dd-btn">创建</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">极简两卡片布局 | 左侧个人信息 + 右侧核心操作</p>
+    </div>
+  </div>
+
+  <!-- Direction E: VIP Expired State -->
+  <div id="dir-e" class="direction">
+    <div>
+      <h2 class="direction-title" style="max-width:800px;margin:0 auto;">方向 E：VIP 过期状态（PRD 精确色值）</h2>
+      <p class="direction-desc" style="max-width:800px;margin:0 auto 24px;">展示 VIP 过期时的警告横幅设计。使用 PRD FR-109 指定的精确色值，横幅常驻大厅顶部不可关闭。</p>
+      <div class="dd-lobby" style="flex-direction:column;">
+        <div class="vip-banner">
+          <span>⚠️ VIP 已过期，请续费以继续创建房间</span>
+          <button class="vip-banner-btn">立即激活</button>
+        </div>
+        <div style="display:flex;gap:24px;flex:1;">
+          <div class="dd-left">
+            <div class="dd-avatar">🎮</div>
+            <div class="dd-username">指挥官A</div>
+            <div style="display:inline-block;background:#4a5568;color:#8892a0;font-size:11px;padding:2px 8px;border-radius:10px;margin-bottom:8px;">VIP 已过期</div>
+            <div class="dd-vip-time" style="color:#f44336;">已过期</div>
+          </div>
+          <div class="dd-right" style="flex:1;">
+            <div class="dd-card">
+              <h3>加入房间</h3>
+              <p>输入房号和密码，加入队友创建的房间</p>
+              <div class="dd-card-input">
+                <input class="dd-input" placeholder="房号" style="width:100px;">
+                <input class="dd-input" placeholder="密码">
+                <button class="dd-btn">加入</button>
+              </div>
+            </div>
+            <div class="dd-card" style="opacity:0.5;cursor:not-allowed;">
+              <h3>创建房间 🔒</h3>
+              <p>VIP 已过期，请续费后使用此功能</p>
+              <div class="dd-card-lock">🔒 需要 VIP 权限</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">VIP 过期横幅：bg #FFF2F0 | border #FFCCC7 | text #F5222D（PRD FR-109 精确色值）</p>
+    </div>
+  </div>
+
+  <!-- Direction F: Comparison -->
+  <div id="dir-f" class="direction">
+    <div class="compare-section">
+      <h2 class="direction-title">方案对比总览</h2>
+      <p class="direction-desc">各方向的适用场景和核心差异一览。实际产品中，A/B/C 三种模式应根据窗口尺寸自动切换（响应式），而非让用户手动选择。</p>
+      <div class="compare-grid">
+        <div class="compare-card">
+          <h3>A. 经典指挥台（800px+）</h3>
+          <ul>
+            <li>完整网格 + 横向统计 + 纵向统计</li>
+            <li>底部操作日志（5 条滚动）</li>
+            <li>底部"开启新局"按钮</li>
+            <li>适合：双屏指挥位、宽屏窗口</li>
+            <li>信息密度：最大</li>
+          </ul>
+        </div>
+        <div class="compare-card">
+          <h3>B. 极限紧凑（~400px）</h3>
+          <ul>
+            <li>仅保留纯网格，无统计无日志</li>
+            <li>极致去边框化、半透明</li>
+            <li>状态栏高度压缩至 32px</li>
+            <li>适合：单屏窗口化操作手</li>
+            <li>信息密度：最小（聚焦核心）</li>
+          </ul>
+        </div>
+        <div class="compare-card">
+          <h3>C. 仪表盘+侧栏（1200px+）</h3>
+          <ul>
+            <li>A 方案基础 + 右侧成员管理侧栏</li>
+            <li>成员在线状态 + 踢出操作</li>
+            <li>关键药品全局消耗速览</li>
+            <li>适合：房主/指挥的全屏管理模式</li>
+            <li>信息密度：最大 + 管理功能</li>
+          </ul>
+        </div>
+        <div class="compare-card">
+          <h3>响应式自适应策略</h3>
+          <ul>
+            <li>< 480px → B 模式（极限紧凑）</li>
+            <li>480-1000px → A 模式（经典指挥台）</li>
+            <li>> 1000px 且为房主 → C 模式（仪表盘+侧栏）</li>
+            <li>> 1000px 非房主 → A 模式（宽屏经典）</li>
+            <li>窗口拉伸/缩小时平滑过渡</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showDir(id) {
+  document.querySelectorAll('.direction').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('dir-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function inc(el) {
+  const val = parseInt(el.textContent) || 0;
+  const undo = el.querySelector('.undo');
+  const undoHtml = undo ? '<span class="undo">-</span>' : '';
+  el.innerHTML = (val + 1) + undoHtml;
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 150);
+
+  // Update threshold colors
+  const newVal = val + 1;
+  el.classList.remove('warn', 'danger');
+  if (newVal >= 4) el.classList.add('danger');
+  else if (newVal >= 2) el.classList.add('warn');
+}
+</script>
+</body>
+</html>
